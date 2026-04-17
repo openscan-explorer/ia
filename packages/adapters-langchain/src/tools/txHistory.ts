@@ -29,9 +29,13 @@ export const getTransactionHistory = tool(
   {
     name: "get_transaction_history",
     description:
-      "Get on-chain transaction history for a blockchain address by scanning Transfer event logs",
+      "List recent on-chain transactions touching a wallet/contract address by scanning Transfer event logs, returning a paginated array of transfer events. Use when the user asks for a wallet's activity, recent sends/receives, or to enumerate transfers involving an address. Do NOT use to analyze a single transaction — use get_transaction_analysis for that (tx hash → call tree / contracts / state diff).",
     schema: z.object({
-      address: z.string().describe("The blockchain address to look up"),
+      address: z
+        .string()
+        .describe(
+          "42-char 0x-prefixed hex address to look up (e.g. 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045)",
+        ),
       chainId: z.number().describe("EVM chain ID (1=Ethereum, 137=Polygon, etc.)"),
       rpcUrls: z
         .array(z.string())
