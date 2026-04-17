@@ -9,6 +9,7 @@ export { tokenBalanceCommand } from "./commands/algo/tokenBalance.js";
 export { addressTypeCommand } from "./commands/util/addressType.js";
 export { decodeInputCommand } from "./commands/util/decodeInput.js";
 export { balanceCommand } from "./commands/util/balance.js";
+export { analyzeTxCommand } from "./commands/util/analyzeTx.js";
 
 // Handlers for direct invocation
 export {
@@ -18,6 +19,7 @@ export {
   addressTypeHandler,
   decodeInputHandler,
   balanceHandler,
+  analyzeTxHandler,
 } from "./handlers/index.js";
 
 // RPC resolution

@@ -7,6 +7,7 @@ import { tokenBalanceCommand } from "./commands/algo/tokenBalance.js";
 import { addressTypeCommand } from "./commands/util/addressType.js";
 import { decodeInputCommand } from "./commands/util/decodeInput.js";
 import { balanceCommand } from "./commands/util/balance.js";
+import { analyzeTxCommand } from "./commands/util/analyzeTx.js";
 import { formatOutput } from "./output/formatters.js";
 import { resolveRpcUrls } from "./rpc/resolve.js";
 import { buildVerificationLinks } from "@openscan/utils";
@@ -20,6 +21,7 @@ registry.register(tokenBalanceCommand);
 registry.register(addressTypeCommand);
 registry.register(decodeInputCommand);
 registry.register(balanceCommand);
+registry.register(analyzeTxCommand);
 
 const main = defineCommand({
   meta: {
@@ -73,6 +75,30 @@ const main = defineCommand({
     "token-address": { type: "string", alias: "t", description: "Token contract address" },
     abi: { type: "string", description: "Path to ABI JSON file" },
     granularity: { type: "string", description: "Data granularity" },
+    "include-prestate": {
+      type: "boolean",
+      description: "Include prestate diff (analyze-tx)",
+      default: false,
+    },
+    "include-raw-trace": {
+      type: "boolean",
+      description: "Include raw structLogs trace (analyze-tx)",
+      default: false,
+    },
+    "skip-call-tree": {
+      type: "boolean",
+      description: "Skip call tree fetch (analyze-tx)",
+      default: false,
+    },
+    "skip-contracts": {
+      type: "boolean",
+      description: "Skip contract metadata enrichment (analyze-tx)",
+      default: false,
+    },
+    "etherscan-key": {
+      type: "string",
+      description: "Etherscan API key (or ETHERSCAN_API_KEY env var)",
+    },
   },
   async run({ args }) {
     const commandName = args.command;
@@ -124,6 +150,11 @@ const main = defineCommand({
     if (args["token-address"]) commandArgs["token-address"] = args["token-address"];
     if (args.abi) commandArgs.abi = args.abi;
     if (args.granularity) commandArgs.granularity = args.granularity;
+    if (args["include-prestate"]) commandArgs["include-prestate"] = args["include-prestate"];
+    if (args["include-raw-trace"]) commandArgs["include-raw-trace"] = args["include-raw-trace"];
+    if (args["skip-call-tree"]) commandArgs["skip-call-tree"] = args["skip-call-tree"];
+    if (args["skip-contracts"]) commandArgs["skip-contracts"] = args["skip-contracts"];
+    if (args["etherscan-key"]) commandArgs["etherscan-key"] = args["etherscan-key"];
 
     // For commands that take data as first arg
     if (commandName === "decode-input" && args.args) {
@@ -133,12 +164,12 @@ const main = defineCommand({
     const result = await registry.execute(commandName, commandArgs, ctx);
 
     if (result.data && typeof result.data === "object") {
-      const address = (commandArgs.address ?? (result.data as Record<string, unknown>).address) as
-        | string
-        | undefined;
-      const links = buildVerificationLinks({ chainId: ctx.chainId, address });
+      const data = result.data as Record<string, unknown>;
+      const address = (commandArgs.address ?? data.address) as string | undefined;
+      const txHash = (commandArgs.txHash ?? data.txHash) as string | undefined;
+      const links = buildVerificationLinks({ chainId: ctx.chainId, address, txHash });
       if (links.length > 0) {
-        (result.data as Record<string, unknown>).verificationLinks = links;
+        data.verificationLinks = links;
       }
     }
 

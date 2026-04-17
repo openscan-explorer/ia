@@ -30,6 +30,10 @@ export { handler as fooHandler };
 - **Dual entry**: `bin.ts` for CLI usage, `index.ts` for programmatic imports.
 - **Handler barrel**: All handlers are re-exported from `src/handlers/index.ts` for the OpenClaw adapter.
 
+## Verification Links
+
+`bin.ts` auto-appends `verificationLinks` to any object-typed `result.data` by calling `buildVerificationLinks` from `@openscan/utils`. It picks up `address` or `txHash` from either `commandArgs` (first positional flows) or `result.data`. Commands that expose a natural primary target (address / txHash / blockNumber) get the correct OpenScan link (`https://openscan.eth.link/#/:chainId/{tx,address,block}/:value`) for free — no per-command wiring needed.
+
 ## RPC Resolution
 
 - `--rpc` is **optional**. If omitted, public RPCs are auto-resolved from `@openscan/metadata` for the given chain.
@@ -97,7 +101,7 @@ src/
    export { handler as fooHandler };
    ```
 
-   **For utility commands** — use RPC directly with try/finally:
+   **For utility commands that own the RPC client** — use RPC directly with try/finally:
 
    ```typescript
    import { validateAddress } from "@openscan/utils";
@@ -116,6 +120,23 @@ src/
      } finally {
        await client.close();
      }
+   };
+   ```
+
+   **For utility commands that delegate to an orchestrator** (e.g. `analyzeTx`) — pass `rpcUrls` through; the orchestrator owns the client lifecycle. Do **not** wrap in try/finally:
+
+   ```typescript
+   import { analyzeTx } from "@openscan/utils";
+   import type { CommandDefinition, CommandHandler } from "../../types.js";
+
+   const handler: CommandHandler = async (args, ctx) => {
+     const analysis = await analyzeTx({
+       txHash: args.txHash as string,
+       chainId: Number(ctx.chainId),
+       rpcUrls: ctx.rpcUrls,
+       // include, etherscanKey, ...
+     });
+     return { exitCode: 0, data: analysis };
    };
 
    export const barCommand: CommandDefinition = {

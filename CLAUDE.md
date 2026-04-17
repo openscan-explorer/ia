@@ -22,7 +22,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full specification.
 
 | Package | Description |
 |---------|-------------|
-| `@openscan/utils` | Zero-dep utilities: hex, units, address validation, ABI, events, signatures |
+| `@openscan/utils` | Zero-dep utilities: hex, units, address validation, ABI, events, signatures, tx-analysis (call trees, prestate diffs, contract enrichment) |
 | `@openscan/algorithms` | On-chain algorithms: tx history, token balance, gas price |
 | `@openscan/cli` | CLI tool (`openscan`) wrapping algorithms and utils |
 | `@openscan/skills` | Markdown-based procedural knowledge for AI agents (skills.sh format, in `skills/` not `packages/`) |
