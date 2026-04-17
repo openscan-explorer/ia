@@ -27,6 +27,7 @@ src/
 ├── hex/          # Hex/data utilities
 ├── signatures/   # Signature parsing
 ├── tx/           # Transaction input decoding
+├── tx-analysis/  # Transaction tracing: call trees, prestate diff, contract enrichment
 ├── units/        # Unit conversions (wei, gwei, ether)
 ├── index.ts      # Public API barrel export
 └── types.ts      # Shared type definitions
@@ -79,4 +80,21 @@ src/
 
 ## network-connectors
 
-Optional peer dep — only used by `detectAddressType()`. Guard with dynamic import.
+Optional peer dep — only used by `detectAddressType()` and `tx-analysis/analyzeTx`. Guard with dynamic import.
+
+## tx-analysis module
+
+Transaction tracing + enrichment toolkit. Entry point: `analyzeTx({ txHash, chainId, rpcUrls, ... })`.
+
+**American spelling** — `analyzeTx`, `AnalyzeTxInput`, `AnalyzeTxLog` (the directory name `tx-analysis` is dialect-neutral and kept as-is).
+
+Invariants to preserve when editing:
+
+- **URL encoding**: all user-provided values interpolated into Sourcify / Etherscan URLs go through `encodeURIComponent`. The Etherscan URL carries the API key — unencoded input can smuggle or leak query params.
+- **Proxy resolution is bounded**: `fetchContractInfo` recurses through `proxyResolution.implementations[0].address` with `MAX_PROXY_DEPTH = 5` and a `visited` Set for cycle detection. Do not remove either guard.
+- **Concurrency cap**: `fetchContractInfoBatch` uses a worker pool capped at `DEFAULT_CONCURRENCY = 6` (overridable via `opts.concurrency`). A tx touching many addresses otherwise bursts the external APIs into rate limits.
+- **Depth-aware struct-log parsing**: `buildCallTreeFromStructLogs` aligns its frame stack to `log.depth` on every iteration and only pushes a new frame when the next log's depth actually increases. Pushing on every CALL-family opcode breaks precompile / EOA / early-fail calls — the parent's RETURN would pop the wrong frame.
+- **Parity trace indexing**: `normalizeParityCallTrace` indexes children once into a `Map<parentKey, ParityTrace[]>`. Do not regress to `traces.filter(...)` per node (O(n²) on large traces).
+- **Peer dep stays dynamic**: `@openscan/network-connectors` is imported via `await import(...)` in `analyze.ts` — never add it to `dependencies`.
+
+Section errors (`callTree`, `prestate`, `rawTrace`) are returned per-section rather than thrown, so one unsupported tracer doesn't void the rest of the result. Preserve that contract.
