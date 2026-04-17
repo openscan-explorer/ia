@@ -29,6 +29,7 @@ import {
   getGasPriceHistory,
   getAddressType,
   getTokenBalanceHistory,
+  getTransactionAnalysis,
 } from "@openscan/adapters-langchain";
 
 const tools = [
@@ -36,6 +37,7 @@ const tools = [
   getGasPriceHistory,
   getAddressType,
   getTokenBalanceHistory,
+  getTransactionAnalysis,
 ];
 
 const llm = new ChatOpenAI({ model: "gpt-4o" });
@@ -64,6 +66,7 @@ console.log(result.output);
 | `getGasPriceHistory` | `get_gas_price_history` | Get gas price history by sampling blocks exponentially |
 | `getAddressType` | `detect_address_type` | Detect whether an address is an EOA, contract, or proxy |
 | `getTokenBalanceHistory` | `get_token_balance_history` | Track ERC-20 token balance changes via Transfer event logs |
+| `getTransactionAnalysis` | `get_transaction_analysis` | Analyze a single confirmed tx: call tree, contracts, optional state diff / raw trace |
 
 ## RPC Resolution
 
@@ -150,6 +153,22 @@ const result = await getTokenBalanceHistory.invoke({
 console.log(result); // JSON string of balance changes over time
 ```
 
+### Transaction Analysis
+
+```typescript
+import { getTransactionAnalysis } from "@openscan/adapters-langchain";
+
+const result = await getTransactionAnalysis.invoke({
+  txHash: "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+  chainId: 1,
+  alchemyKey: process.env.ALCHEMY_API_KEY, // recommended — trace RPC needed
+});
+
+console.log(result); // JSON string: call tree + addresses + contracts (+ optional prestate/raw trace)
+```
+
+Note: `analyzeTx` requires a trace-enabled RPC (`debug_traceTransaction`). Public RPCs frequently lack this; passing `alchemyKey` or explicit trace-enabled `rpcUrls` is strongly recommended.
+
 ### Using with Alchemy
 
 Pass `alchemyKey` to any tool for premium RPC access:
@@ -191,6 +210,12 @@ const result = await getGasPriceHistory.invoke({
 | `getAddressType` | `address` | `string` | Yes | Address to classify |
 | `getTokenBalanceHistory` | `address` | `string` | Yes | Holder address to track |
 | `getTokenBalanceHistory` | `tokenAddress` | `string` | Yes | ERC-20 token contract address |
+| `getTransactionAnalysis` | `txHash` | `string` | Yes | 0x-prefixed transaction hash |
+| `getTransactionAnalysis` | `includePrestate` | `boolean` | No | Include pre/post state storage diff (default: false) |
+| `getTransactionAnalysis` | `includeRawTrace` | `boolean` | No | Include raw opcode-level trace (default: false) |
+| `getTransactionAnalysis` | `skipCallTree` | `boolean` | No | Skip call tree fetch (default: false) |
+| `getTransactionAnalysis` | `skipContracts` | `boolean` | No | Skip contract metadata enrichment (default: false) |
+| `getTransactionAnalysis` | `etherscanKey` | `string` | No | Etherscan API key (defaults to ETHERSCAN_API_KEY env var) |
 
 ## Architecture
 
