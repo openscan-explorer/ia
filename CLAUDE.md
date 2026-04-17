@@ -36,14 +36,19 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full specification.
 - **Zero production deps** in `@openscan/utils` (matching network-connectors philosophy)
 - **ES Modules** throughout (`"type": "module"`)
 
-## Before Committing
+## Workflow Rules
 
-```bash
-pnpm format:fix
-pnpm lint:fix
-pnpm typecheck
-pnpm test
-```
+- **TDD always**: Write tests first, then implementation. Before writing any tests, ask the user which tests to add.
+- **Never co-author commits**: Do not add `Co-Authored-By: Claude` or any Claude/Anthropic attribution to commits.
+- **Conventional Commits**: All commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/) spec (e.g. `feat(cli): ...`, `fix(utils): ...`, `chore: ...`).
+- **Pre-finish gate**: Before declaring a task finished, all of the following must pass:
+
+  ```bash
+  pnpm format:fix
+  pnpm lint:fix
+  pnpm typecheck
+  pnpm test
+  ```
 
 ## Key Patterns
 
