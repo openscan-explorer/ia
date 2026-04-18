@@ -4,7 +4,7 @@ description: Procedural knowledge for on-chain blockchain analysis using the ope
 license: MIT
 metadata:
   author: openscan
-  version: "0.0.1"
+  version: "0.0.3"
 ---
 
 # OpenScan Blockchain Analysis
