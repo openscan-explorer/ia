@@ -38,6 +38,7 @@ export PATH="$(npm prefix -g)/bin:$PATH"
 | Command | Description | Impact |
 |---------|-------------|--------|
 | `openscan tx-history` | Transaction history for an address | HIGH |
+| `openscan analyze-tx` | Analyze a single tx: call tree, addresses, contracts, prestate, raw trace | HIGH |
 | `openscan gas-price` | Gas price history for a network | MEDIUM |
 | `openscan token-balance` | Token balance history | HIGH |
 | `openscan address-type` | Detect address type (EOA/contract) | LOW |
