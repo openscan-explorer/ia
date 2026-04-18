@@ -63,3 +63,39 @@ export type { VerifyLinkParams } from "./chain/index.js";
 
 // EIP-712
 export { encodeTypedData, hashTypedData } from "./eip712/index.js";
+
+// Transaction analysis (debug tx toolkit)
+export {
+  analyzeTx,
+  buildCallTreeFromStructLogs,
+  buildPrestateFromStructLogs,
+  collectAddresses,
+  countByType,
+  countCalls,
+  countReverts,
+  fetchContractInfo,
+  fetchContractInfoBatch,
+  hexToGas,
+  isUnsupportedTraceError,
+  loadCallTrace,
+  loadPrestateTrace,
+  loadRawTrace,
+  normalizeGethCallTrace,
+  normalizeParityCallTrace,
+} from "./tx-analysis/index.js";
+export type {
+  AnalyzeTxInput,
+  AnalyzeTxLog,
+  CallNode,
+  ContractInfo,
+  FetchContractInfoOptions,
+  ParityTrace,
+  PrestateAccountState,
+  PrestateTrace,
+  TraceLog,
+  TraceResult,
+  TraceRpcClient,
+  TxAnalysis,
+  TxAnalysisSection,
+  TxContext,
+} from "./tx-analysis/index.js";

@@ -5,7 +5,7 @@
     "url": "https://github.com/openscan-explorer/ia.git",
     "directory": "packages/adapters-langchain"
   },
-  "version": "0.0.1",
+  "version": "0.0.3",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",

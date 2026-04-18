@@ -27,7 +27,11 @@ export const getAddressType = tool(
     name: "detect_address_type",
     description: "Detect whether a blockchain address is an EOA, contract, or proxy",
     schema: z.object({
-      address: z.string().describe("Blockchain address to check"),
+      address: z
+        .string()
+        .describe(
+          "42-char 0x-prefixed hex address to check (e.g. 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)",
+        ),
       chainId: z.number().describe("EVM chain ID"),
       rpcUrls: z
         .array(z.string())

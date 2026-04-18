@@ -22,7 +22,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full specification.
 
 | Package | Description |
 |---------|-------------|
-| `@openscan/utils` | Zero-dep utilities: hex, units, address validation, ABI, events, signatures |
+| `@openscan/utils` | Zero-dep utilities: hex, units, address validation, ABI, events, signatures, tx-analysis (call trees, prestate diffs, contract enrichment) |
 | `@openscan/algorithms` | On-chain algorithms: tx history, token balance, gas price |
 | `@openscan/cli` | CLI tool (`openscan`) wrapping algorithms and utils |
 | `@openscan/skills` | Markdown-based procedural knowledge for AI agents (skills.sh format, in `skills/` not `packages/`) |
@@ -36,14 +36,19 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full specification.
 - **Zero production deps** in `@openscan/utils` (matching network-connectors philosophy)
 - **ES Modules** throughout (`"type": "module"`)
 
-## Before Committing
+## Workflow Rules
 
-```bash
-pnpm format:fix
-pnpm lint:fix
-pnpm typecheck
-pnpm test
-```
+- **TDD always**: Write tests first, then implementation. Before writing any tests, ask the user which tests to add.
+- **Never co-author commits**: Do not add `Co-Authored-By: Claude` or any Claude/Anthropic attribution to commits.
+- **Conventional Commits**: All commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/) spec (e.g. `feat(cli): ...`, `fix(utils): ...`, `chore: ...`).
+- **Pre-finish gate**: Before declaring a task finished, all of the following must pass:
+
+  ```bash
+  pnpm format:fix
+  pnpm lint:fix
+  pnpm typecheck
+  pnpm test
+  ```
 
 ## Key Patterns
 

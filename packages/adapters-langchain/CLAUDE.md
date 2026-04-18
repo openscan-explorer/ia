@@ -142,5 +142,6 @@ The `scripts/` directory contains per-tool demo scripts that exercise each LangC
 | `txHistory.ts` | `getTransactionHistory` | Recent transactions for an address |
 | `addressType.ts` | `getAddressType` | Identify address type (EOA vs contract) |
 | `tokenBalance.ts` | `getTokenBalanceHistory` | Token balance history for an address |
+| `txAnalysis.ts` | `getTransactionAnalysis` | Analyze a transaction (call tree + contracts) |
 
 When adding a new tool, add a corresponding demo script following the same pattern.

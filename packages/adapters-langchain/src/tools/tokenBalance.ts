@@ -30,8 +30,16 @@ export const getTokenBalanceHistory = tool(
     name: "get_token_balance_history",
     description: "Track ERC-20 token balance changes for an address via Transfer event logs",
     schema: z.object({
-      address: z.string().describe("The holder address to track"),
-      tokenAddress: z.string().describe("The ERC-20 token contract address"),
+      address: z
+        .string()
+        .describe(
+          "42-char 0x-prefixed holder address to track (e.g. 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045)",
+        ),
+      tokenAddress: z
+        .string()
+        .describe(
+          "42-char 0x-prefixed ERC-20 token contract address (e.g. 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 for USDC)",
+        ),
       chainId: z.number().describe("EVM chain ID"),
       rpcUrls: z
         .array(z.string())
